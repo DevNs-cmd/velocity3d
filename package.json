@@ -1,0 +1,30 @@
+{
+  "name": "velocity-3d",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config src/vite.config.tsx",
+    "build": "tsc && vite build --config src/vite.config.tsx",
+    "preview": "vite preview --config src/vite.config.tsx"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "lucide-react": "^0.395.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "three": "^0.164.1",
+    "three-stdlib": "^2.29.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0-alpha.13",
+    "@types/node": "^20.12.12",
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "@types/three": "^0.164.0",
+    "@vitejs/plugin-react": "^4.2.1",
+    "tailwindcss": "^4.0.0-alpha.13",
+    "typescript": "^5.2.2",
+    "vite": "^5.2.0"
+  }
+}
