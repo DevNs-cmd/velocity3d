@@ -199,49 +199,54 @@ export const Dashboard: React.FC<DashboardProps> = ({ stats, onMobileControl }) 
         </div>
       </div>
 
-      {/* Mobile Controls */}
+      {/* Mobile Controls - Fixed for visibility and responsiveness */}
       {isMobile && onMobileControl && (
-        <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end pointer-events-auto">
+        <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end pointer-events-auto z-50">
           {/* Steering */}
           <div className="flex gap-3">
             <button
-              onTouchStart={() => handleMobileControl('left', true)}
-              onTouchEnd={() => handleMobileControl('left', false)}
-              className="w-20 h-20 bg-white/20 backdrop-blur-lg rounded-2xl border-2 border-white/30 flex items-center justify-center active:bg-white/40 active:scale-95 transition-all"
+              onTouchStart={(e) => { e.preventDefault(); handleMobileControl('left', true); }}
+              onTouchEnd={(e) => { e.preventDefault(); handleMobileControl('left', false); }}
+              onTouchCancel={(e) => { e.preventDefault(); handleMobileControl('left', false); }}
+              className="w-20 h-20 bg-white/30 backdrop-blur-lg rounded-2xl border-2 border-white/50 flex items-center justify-center active:bg-white/60 active:scale-95 transition-all touch-manipulation"
             >
-              <div className="w-0 h-0 border-t-[12px] border-t-transparent border-b-[12px] border-b-transparent border-r-[16px] border-r-white" />
+              <div className="w-0 h-0 border-t-[14px] border-t-transparent border-b-[14px] border-b-transparent border-r-[18px] border-r-white" />
             </button>
             <button
-              onTouchStart={() => handleMobileControl('right', true)}
-              onTouchEnd={() => handleMobileControl('right', false)}
-              className="w-20 h-20 bg-white/20 backdrop-blur-lg rounded-2xl border-2 border-white/30 flex items-center justify-center active:bg-white/40 active:scale-95 transition-all"
+              onTouchStart={(e) => { e.preventDefault(); handleMobileControl('right', true); }}
+              onTouchEnd={(e) => { e.preventDefault(); handleMobileControl('right', false); }}
+              onTouchCancel={(e) => { e.preventDefault(); handleMobileControl('right', false); }}
+              className="w-20 h-20 bg-white/30 backdrop-blur-lg rounded-2xl border-2 border-white/50 flex items-center justify-center active:bg-white/60 active:scale-95 transition-all touch-manipulation"
             >
-              <div className="w-0 h-0 border-t-[12px] border-t-transparent border-b-[12px] border-b-transparent border-l-[16px] border-l-white" />
+              <div className="w-0 h-0 border-t-[14px] border-t-transparent border-b-[14px] border-b-transparent border-l-[18px] border-l-white" />
             </button>
           </div>
 
           {/* Pedals */}
           <div className="flex gap-3">
             <button
-              onTouchStart={() => handleMobileControl('drift', true)}
-              onTouchEnd={() => handleMobileControl('drift', false)}
-              className="w-20 h-20 bg-blue-500/30 backdrop-blur-lg rounded-2xl border-2 border-blue-500/50 flex items-center justify-center active:bg-blue-500/60 active:scale-95 transition-all"
+              onTouchStart={(e) => { e.preventDefault(); handleMobileControl('drift', true); }}
+              onTouchEnd={(e) => { e.preventDefault(); handleMobileControl('drift', false); }}
+              onTouchCancel={(e) => { e.preventDefault(); handleMobileControl('drift', false); }}
+              className="w-20 h-20 bg-blue-600/50 backdrop-blur-lg rounded-2xl border-2 border-blue-400/60 flex items-center justify-center active:bg-blue-500/70 active:scale-95 transition-all touch-manipulation"
             >
-              <span className="text-blue-300 text-sm font-bold uppercase">Drift</span>
+              <span className="text-blue-200 text-xs font-bold uppercase tracking-wider">Drift</span>
             </button>
             <button
-              onTouchStart={() => handleMobileControl('down', true)}
-              onTouchEnd={() => handleMobileControl('down', false)}
-              className="w-20 h-20 bg-red-500/30 backdrop-blur-lg rounded-2xl border-2 border-red-500/50 flex items-center justify-center active:bg-red-500/60 active:scale-95 transition-all"
+              onTouchStart={(e) => { e.preventDefault(); handleMobileControl('down', true); }}
+              onTouchEnd={(e) => { e.preventDefault(); handleMobileControl('down', false); }}
+              onTouchCancel={(e) => { e.preventDefault(); handleMobileControl('down', false); }}
+              className="w-20 h-20 bg-red-600/50 backdrop-blur-lg rounded-2xl border-2 border-red-400/60 flex items-center justify-center active:bg-red-500/70 active:scale-95 transition-all touch-manipulation"
             >
-              <span className="text-red-300 text-sm font-bold uppercase">Brake</span>
+              <span className="text-red-200 text-xs font-bold uppercase tracking-wider">Brake</span>
             </button>
             <button
-              onTouchStart={() => handleMobileControl('up', true)}
-              onTouchEnd={() => handleMobileControl('up', false)}
-              className="w-24 h-24 bg-green-500/30 backdrop-blur-lg rounded-2xl border-2 border-green-500/50 flex items-center justify-center active:bg-green-500/60 active:scale-95 transition-all"
+              onTouchStart={(e) => { e.preventDefault(); handleMobileControl('up', true); }}
+              onTouchEnd={(e) => { e.preventDefault(); handleMobileControl('up', false); }}
+              onTouchCancel={(e) => { e.preventDefault(); handleMobileControl('up', false); }}
+              className="w-24 h-24 bg-green-600/50 backdrop-blur-lg rounded-2xl border-2 border-green-400/60 flex items-center justify-center active:bg-green-500/70 active:scale-95 transition-all touch-manipulation"
             >
-              <span className="text-green-300 text-base font-bold uppercase">Gas</span>
+              <span className="text-green-200 text-sm font-bold uppercase tracking-wider">Gas</span>
             </button>
           </div>
         </div>

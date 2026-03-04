@@ -21,6 +21,7 @@ export class Engine {
   
   private clock: THREE.Clock;
   private onUpdateCallback: ((stats: GameStats) => void) | null = null;
+  private isMobileDevice: boolean;
 
   private isMobile(): boolean {
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -28,18 +29,26 @@ export class Engine {
 
   constructor(container: HTMLElement) {
     try {
+      // Detect mobile once
+      this.isMobileDevice = this.isMobile();
+      console.log('Device type:', this.isMobileDevice ? 'Mobile' : 'Desktop');
+
       // 1. Scene setup
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x87CEEB); // Day sky blue
 
-      // 2. Renderer setup
+      // 2. Renderer setup with mobile optimizations
       this.renderer = new THREE.WebGLRenderer({ 
-        antialias: !this.isMobile(), // Disable antialiasing on mobile for performance
-        powerPreference: "high-performance"
+        antialias: !this.isMobileDevice,
+        powerPreference: "high-performance",
+        stencil: false,
+        depth: true
       });
       this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile() ? 2 : 3)); // Lower pixel ratio on mobile
-      this.renderer.shadowMap.enabled = true;
+      // Aggressive mobile optimizations - lower pixel ratio
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobileDevice ? 1.5 : 3));
+      // Disable shadows completely on mobile
+      this.renderer.shadowMap.enabled = !this.isMobileDevice;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
       this.renderer.toneMappingExposure = 1.0;
@@ -48,14 +57,14 @@ export class Engine {
       // 3. Components
       this.cameraManager = new CameraManager();
       this.controls = new Controls();
-      this.world = new World(this.scene);
+      this.world = new World(this.scene, this.isMobileDevice);
       this.car = new Car();
       this.scene.add(this.car.mesh);
 
-      // 4. Post-processing setup (needs camera) - temporarily disabled
+      // 4. Post-processing (disabled - can cause flickering)
       // this.setupPostProcessing();
 
-      // 5. Lighting
+      // 5. Lighting - simplified for mobile
       this.addLights();
 
       // 6. Loop
@@ -72,39 +81,19 @@ export class Engine {
     }
   }
 
-  private setupPostProcessing() {
-    this.composer = new EffectComposer(this.renderer);
-    this.composer.setSize(window.innerWidth, window.innerHeight);
-
-    const renderPass = new RenderPass(this.scene, this.cameraManager.camera);
-    this.composer.addPass(renderPass);
-
-    // Subtle bloom
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.1, 0.4, 0.85
-    );
-    this.composer.addPass(bloomPass);
-
-    // Anti-aliasing
-    const smaaPass = new SMAAPass(window.innerWidth, window.innerHeight);
-    this.composer.addPass(smaaPass);
-
-    // Film grain for realism
-    const filmPass = new FilmPass();
-    this.composer.addPass(filmPass);
-  }
-
   private addLights() {
     // Bright ambient light for daytime
-    const ambient = new THREE.AmbientLight(0xffffff, this.isMobile() ? 0.8 : 0.6); // Higher ambient on mobile
+    const ambientIntensity = this.isMobileDevice ? 1.0 : 0.6;
+    const ambient = new THREE.AmbientLight(0xffffff, ambientIntensity);
     this.scene.add(ambient);
 
-    // Strong sunlight
-    const sun = new THREE.DirectionalLight(0xffffff, this.isMobile() ? 2.0 : 2.5); // Slightly lower on mobile
-    sun.position.set(100, 150, 50); // High sun position for daytime
-    sun.castShadow = !this.isMobile(); // Disable shadows on mobile for performance
-    if (!this.isMobile()) {
+    // Strong sunlight - reduced intensity on mobile
+    const sunIntensity = this.isMobileDevice ? 1.5 : 2.5;
+    const sun = new THREE.DirectionalLight(0xffffff, sunIntensity);
+    sun.position.set(100, 150, 50);
+    // Shadows only on desktop
+    sun.castShadow = !this.isMobileDevice;
+    if (!this.isMobileDevice) {
       sun.shadow.camera.left = -100;
       sun.shadow.camera.right = 100;
       sun.shadow.camera.top = 100;
@@ -114,15 +103,15 @@ export class Engine {
     }
     this.scene.add(sun);
 
-    // Add hemisphere light for realistic sky illumination (only on desktop)
-    if (!this.isMobile()) {
-      const hemiLight = new THREE.HemisphereLight(0x87CEEB, 0x8B7355, 0.4); // Sky blue to ground brown
+    // Hemisphere light only on desktop
+    if (!this.isMobileDevice) {
+      const hemiLight = new THREE.HemisphereLight(0x87CEEB, 0x8B7355, 0.4);
       hemiLight.position.set(0, 100, 0);
       this.scene.add(hemiLight);
     }
 
-    // Headlights (less visible during day, simplified on mobile)
-    const headlightIntensity = this.isMobile() ? 0.3 : 0.5;
+    // Headlights (simplified on mobile)
+    const headlightIntensity = this.isMobileDevice ? 0.2 : 0.5;
     const headlightL = new THREE.SpotLight(0xffffff, headlightIntensity, 15, Math.PI / 8, 0.3);
     headlightL.position.set(-0.7, 0.5, -2);
     headlightL.target.position.set(-0.7, 0.5, -10);
@@ -165,25 +154,27 @@ export class Engine {
       // 5. Render
       this.renderer.render(this.scene, this.cameraManager.camera);
 
-      // 6. Stats callback
+      // 6. Stats callback (throttled on mobile to reduce updates)
       if (this.onUpdateCallback) {
-        this.onUpdateCallback({
-          speed: Math.abs(this.world.speed),
-          distance: this.world.distance,
-          worldPos: {
-            x: this.world.group.position.x,
-            y: this.world.group.position.y,
-            z: this.world.group.position.z
-          },
-          health: this.world.health,
-          score: this.world.score,
-          highScore: this.world.highScore,
-          driftMultiplier: this.world.driftMultiplier
-        });
+        // Only update stats every other frame on mobile to reduce re-renders
+        if (!this.isMobileDevice || Math.floor(time * 30) % 2 === 0) {
+          this.onUpdateCallback({
+            speed: Math.abs(this.world.speed),
+            distance: this.world.distance,
+            worldPos: {
+              x: this.world.group.position.x,
+              y: this.world.group.position.y,
+              z: this.world.group.position.z
+            },
+            health: this.world.health,
+            score: this.world.score,
+            highScore: this.world.highScore,
+            driftMultiplier: this.world.driftMultiplier
+          });
+        }
       }
     } catch (error) {
       console.error('Animation loop error:', error);
-      // Continue animation even if there's an error
     }
   };
 
@@ -197,7 +188,7 @@ export class Engine {
 
   private onResize() {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    // this.composer.setSize(window.innerWidth, window.innerHeight);
     this.cameraManager.onResize();
   }
 }
+

@@ -24,17 +24,20 @@ export class World {
   public driftMultiplier: number = 1;
   public driftTime: number = 0;
 
-  constructor(scene: THREE.Scene) {
+  constructor(scene: THREE.Scene, isMobile: boolean = false) {
     this.group = new THREE.Group();
     scene.add(this.group);
 
+    // Reduce traffic count on mobile for performance
+    const trafficCount = isMobile ? 10 : 20;
+    
     this.roadManager = new RoadManager(this.group);
     this.buildingManager = new BuildingManager(this.group);
-    this.trafficManager = new TrafficManager(this.group);
+    this.trafficManager = new TrafficManager(this.group, trafficCount);
     this.skidMarkManager = new SkidMarkManager(this.group);
     this.pedestrianManager = new PedestrianManager(this.group);
 
-    this.addEnvironment(scene);
+    this.addEnvironment(scene, isMobile);
     
     // Load high score from local storage
     const savedHighScore = localStorage.getItem('velocity-high-score');
@@ -43,7 +46,7 @@ export class World {
     }
   }
 
-  private addEnvironment(scene: THREE.Scene) {
+  private addEnvironment(scene: THREE.Scene, isMobile: boolean = false) {
     // Ground plane (asphalt road)
     const groundGeo = new THREE.PlaneGeometry(2000, 2000);
     const groundMat = new THREE.MeshStandardMaterial({ 
@@ -54,14 +57,16 @@ export class World {
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.1;
-    ground.receiveShadow = true;
+    // Only enable shadows on desktop
+    ground.receiveShadow = !isMobile;
     scene.add(ground);
 
-    // Daytime Sky (removed - using scene background instead)
-    // Sky is now handled by scene.background color
+    // Daytime Sky - using scene background instead
 
-    // Daytime fog (atmospheric haze)
-    scene.fog = new THREE.Fog(0x87CEEB, CONFIG.FOG_NEAR, CONFIG.FOG_FAR); // Sky blue fog
+    // Daytime fog (atmospheric haze) - reduced on mobile for performance
+    const fogNear = isMobile ? 100 : CONFIG.FOG_NEAR;
+    const fogFar = isMobile ? 400 : CONFIG.FOG_FAR;
+    scene.fog = new THREE.Fog(0x87CEEB, fogNear, fogFar); // Sky blue fog
   }
 
   public update(delta: number, targetSpeed: number, targetSteering: number, time: number, isDrifting: boolean) {

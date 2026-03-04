@@ -9,13 +9,16 @@ export class TrafficManager {
   private numTiles = 10;
   private worldZ = 0;
 
-  constructor(parent: THREE.Group) {
+  constructor(parent: THREE.Group, trafficCount: number = 20) {
     this.group = new THREE.Group();
     parent.add(this.group);
 
+    // Use passed traffic count parameter
+    this.numTiles = 10;
+    
     this.initRoads();
     this.initBuildings();
-    this.initTrafficCars();
+    this.initTrafficCars(trafficCount);
   }
 
   private initRoads() {
@@ -133,11 +136,8 @@ export class TrafficManager {
     return group;
   }
 
-  private initTrafficCars() {
+  private initTrafficCars(trafficCount: number) {
     const carColors = [0xFF0000, 0x0000FF, 0x00FF00, 0xFFFF00, 0xFF00FF, 0x00FFFF, 0xFFA500, 0x800080];
-    
-    // Reduce traffic on mobile for better performance
-    const trafficCount = this.isMobile() ? 10 : 20;
     
     for (let i = 0; i < trafficCount; i++) {
       const car = this.createTrafficCar(carColors[i % carColors.length]);
