@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { EffectComposer, RenderPass, UnrealBloomPass } from 'three-stdlib';
 import { Physics } from './Physics';
-import { Car } from '../entities/Car';
+import { Car } from '../entities/car';
 import { CityGenerator } from '../systems/CityGenerator';
-import { TrafficSystem } from '../systems/TrafficSystem';
+import { TrafficSystem } from '../systems/TrafficSystems';
 import { Controls } from '../systems/Controls';
 import { MobileControls } from '../systems/MobileControls';
-import { CameraSystem } from '../systems/Camera';
-import { AudioSystem } from '../systems/Audio';
+import { CameraSystem } from '../systems/camera';
+import { AudioSystem } from '../systems/Auido';
 
 export class Engine {
   public scene: THREE.Scene;

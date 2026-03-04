@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Car } from '../entities/Car';
+import { Car } from '../entities/car';
 
 export enum CameraMode {
   FOLLOW,
